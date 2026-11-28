@@ -1,0 +1,2454 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VITZ · Tres años juntos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --wine-950: #14050c;
+  --wine-900: #1d0a13;
+  --wine-800: #2e1020;
+  --wine-700: #4a1a2e;
+  --wine-600: #6d1f35;
+  --rose-200: #fbe4e8;
+  --rose-300: #f2c4cb;
+  --rose-400: #e8a5b0;
+  --rose-500: #d9707f;
+  --cream: #fbf3ea;
+  --paper: #fffaf4;
+  --gold: #c99a4b;
+  --gold-soft: #f0d28f;
+  --ink: #3d2530;
+  --muted: #8a6470;
+  --radius-lg: 26px;
+  --radius-md: 16px;
+  --shadow-lg: 0 30px 70px rgba(10, 2, 8, 0.55);
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-body: "Montserrat", "Segoe UI", system-ui, sans-serif;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  font-family: var(--font-body);
+  color: var(--cream);
+  line-height: 1.6;
+  background: radial-gradient(ellipse at 20% 0%, #4a1a2e 0%, var(--wine-900) 45%, var(--wine-950) 100%);
+  overflow-x: hidden;
+}
+
+button { font: inherit; }
+:focus-visible { outline: 3px solid var(--gold-soft); outline-offset: 3px; border-radius: 10px; }
+
+/* ---------- Fondo animado (canvas con corazones en 3D) ---------- */
+#bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.orb {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(60px);
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: 0;
+  animation: orb-float 18s ease-in-out infinite alternate;
+}
+.orb-a { width: 380px; height: 380px; background: #b3263f; top: -120px; left: -100px; }
+.orb-b { width: 320px; height: 320px; background: var(--gold); bottom: -120px; right: -80px; animation-delay: -6s; }
+
+/* ---------- Estructura ---------- */
+.wrap {
+  position: relative;
+  z-index: 1;
+  width: min(1080px, 100%);
+  margin: 0 auto;
+  padding: 2.5rem 1rem 6rem;
+  perspective: 1600px;
+}
+
+.masthead {
+  text-align: center;
+  transform-style: preserve-3d;
+  animation: drop-in 1s var(--ease-out) both;
+}
+
+.kicker {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+
+.title {
+  margin: 0.2rem 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(3.6rem, 13vw, 7.4rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: 0.12em;
+  display: inline-flex;
+  gap: 0.02em;
+  transform: translateZ(60px);
+}
+
+.title span {
+  display: inline-block;
+  background: linear-gradient(180deg, #fff6ea 0%, var(--rose-300) 55%, var(--gold-soft) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 10px 22px rgba(232, 165, 176, 0.45));
+  animation: letter-wave 3.2s ease-in-out infinite;
+}
+.title span:nth-child(2) { animation-delay: 0.15s; }
+.title span:nth-child(3) { animation-delay: 0.3s; }
+.title span:nth-child(4) { animation-delay: 0.45s; }
+
+.subtitle {
+  margin: 0.7rem 0 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.3rem;
+  color: var(--rose-300);
+}
+
+.progress { margin: 1.6rem auto 0; max-width: 480px; }
+
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  color: var(--rose-300);
+}
+
+.progress-track {
+  height: 10px;
+  margin-top: 0.45rem;
+  border-radius: 999px;
+  background: rgba(242, 196, 203, 0.14);
+  overflow: hidden;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--rose-400), var(--gold-soft), var(--rose-400));
+  background-size: 200% 100%;
+  box-shadow: 0 0 16px rgba(232, 165, 176, 0.7);
+  transition: width 0.9s var(--ease-out);
+  animation: shimmer 2.5s linear infinite;
+}
+
+.mode-badge {
+  display: inline-block;
+  margin: 1rem 0 0;
+  padding: 0.25rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--gold);
+  font-size: 0.75rem;
+  color: var(--gold-soft);
+}
+.mode-badge[hidden] { display: none; }
+
+/* ---------- Paneles con tilt 3D ---------- */
+.panel {
+  position: relative;
+  background: linear-gradient(160deg, #fffdf9, var(--paper));
+  color: var(--ink);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(201, 154, 75, 0.4);
+  transform-style: preserve-3d;
+  transition: transform 0.4s var(--ease-out), box-shadow 0.4s ease;
+  will-change: transform;
+}
+
+.panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, 0.45) 48%, transparent 66%);
+  background-size: 250% 100%;
+  background-position: 120% 0;
+  pointer-events: none;
+  transition: background-position 1.1s var(--ease-out);
+}
+.panel:hover::after { background-position: -40% 0; }
+
+[data-tilt] { transform-style: preserve-3d; }
+
+/* ---------- Cuenta atrás ---------- */
+.countdown {
+  margin-top: 2.2rem;
+  padding: 1.6rem 1.2rem 1.8rem;
+  text-align: center;
+  background: linear-gradient(145deg, #5a1f38, var(--wine-600) 50%, var(--wine-800));
+  color: var(--cream);
+  border: 1px solid rgba(240, 210, 143, 0.45);
+  animation: fade-up 0.8s var(--ease-out) both;
+}
+.countdown[hidden] { display: none; }
+
+.countdown-title {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+
+.countdown-sub {
+  margin: 0.3rem 0 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--rose-300);
+}
+
+.countdown-grid {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.8rem;
+  margin-top: 1rem;
+  transform-style: preserve-3d;
+}
+
+.cd-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 6rem;
+  padding: 0.8rem 0.7rem 0.6rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, rgba(255, 250, 244, 0.16), rgba(255, 250, 244, 0.04));
+  border: 1px solid rgba(240, 210, 143, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 14px 30px rgba(0, 0, 0, 0.35);
+  transform: translateZ(30px);
+  animation: tilt-card 6s ease-in-out infinite;
+}
+
+.cd-num {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 8vw, 3.6rem);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #fff6ea;
+  text-shadow: 0 0 22px rgba(232, 165, 176, 0.75);
+}
+
+.cd-lbl {
+  margin-top: 0.4rem;
+  font-size: 0.62rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--rose-300);
+}
+
+.cd-sep {
+  font-family: var(--font-display);
+  font-size: 2.6rem;
+  color: var(--gold-soft);
+  animation: blink 1s steps(2, start) infinite;
+}
+
+.cd-ended .cd-num { color: var(--gold-soft); }
+
+/* ---------- Recuerdos ---------- */
+.memories {
+  margin-top: 2.2rem;
+  padding: 1.6rem 1.25rem;
+  text-align: center;
+  animation: fade-up 0.9s var(--ease-out) 0.1s both;
+}
+
+.section-title {
+  margin: 0 0 1rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 4vw, 2.3rem);
+  font-weight: 800;
+  color: var(--wine-600);
+}
+
+.slides { position: relative; min-height: 300px; perspective: 1000px; }
+.slide { display: none; margin: 0; }
+.slide.is-active { display: block; animation: slide-3d 0.9s var(--ease-out) both; }
+
+.slide img,
+.photo-placeholder {
+  width: 100%;
+  height: clamp(300px, 68vw, 560px);
+  object-fit: contain;
+  background: linear-gradient(160deg, #f8e2e5, #efc3cb);
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(201, 154, 75, 0.45);
+  box-shadow: 0 18px 40px rgba(60, 10, 30, 0.25);
+}
+
+.photo-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  background: linear-gradient(160deg, #f8e2e5, #efc3cb);
+  color: var(--wine-600);
+}
+
+.photo-placeholder .heart-big {
+  font-size: 3rem;
+  color: var(--rose-500);
+  animation: beat 1.8s ease-in-out infinite;
+}
+.photo-placeholder small { color: var(--muted); }
+
+.slide figcaption {
+  margin-top: 0.8rem;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.2rem;
+  color: var(--muted);
+}
+
+.carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 0.8rem;
+}
+
+.car-btn {
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 50%;
+  border: 1px solid var(--rose-400);
+  background: #fff;
+  color: var(--wine-600);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(109, 31, 53, 0.18);
+  transition: transform 0.3s var(--ease-spring), background 0.2s ease;
+}
+.car-btn:hover { background: var(--rose-200); transform: scale(1.12) translateY(-2px); }
+
+.dots { display: flex; gap: 0.5rem; }
+
+.dot {
+  width: 0.65rem;
+  height: 0.65rem;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--rose-400);
+  opacity: 0.4;
+  cursor: pointer;
+  transition: opacity 0.3s ease, transform 0.3s var(--ease-spring);
+}
+.dot.is-active { opacity: 1; background: var(--wine-600); transform: scale(1.4); }
+
+/* ---------- Días ---------- */
+.days {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: 0.75rem;
+  margin: 2.2rem 0 1.6rem;
+  transform-style: preserve-3d;
+}
+
+.day-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(240, 210, 143, 0.3);
+  background: linear-gradient(160deg, rgba(255, 250, 244, 0.1), rgba(255, 250, 244, 0.03));
+  color: var(--cream);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.25);
+  transition: transform 0.4s var(--ease-spring), border-color 0.25s ease, box-shadow 0.3s ease;
+}
+
+.day-btn:hover:not(:disabled) {
+  transform: translateY(-6px) rotateX(8deg);
+  border-color: var(--gold-soft);
+  box-shadow: 0 22px 36px rgba(0, 0, 0, 0.4);
+}
+.day-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.day-btn.is-active {
+  background: linear-gradient(150deg, var(--rose-400), var(--wine-600));
+  border-color: var(--gold-soft);
+  color: #fff;
+  transform: translateY(-4px);
+}
+
+.day-num { font-family: var(--font-display); font-size: 1.3rem; font-weight: 800; }
+.day-status { font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.9; }
+.day-btn.is-done .day-status { color: #a8e0b4; font-weight: 700; }
+
+/* ---------- Escenario ---------- */
+.stage {
+  padding: clamp(1.5rem, 3.5vw, 2.8rem);
+  animation: fade-up 0.7s var(--ease-out) both;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.stage h2 {
+  margin: 0.3rem 0 0.4rem;
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 5vw, 2.9rem);
+  font-weight: 800;
+  color: var(--wine-600);
+  line-height: 1.1;
+}
+
+.note { margin: 0 0 1.3rem; max-width: 62ch; color: var(--ink); }
+
+.game {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 1.3rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(160deg, #fff7f1, #fbe8ec);
+  border: 1px solid rgba(201, 154, 75, 0.3);
+  box-shadow: inset 0 2px 10px rgba(109, 31, 53, 0.05);
+}
+
+.game.shake { animation: shake 0.5s ease; }
+
+.readout {
+  min-height: 1.6em;
+  margin: 0.2rem 0 0;
+  text-align: center;
+  font-weight: 600;
+  color: var(--wine-600);
+}
+
+.clock { margin: 0; font-weight: 700; color: var(--wine-600); font-variant-numeric: tabular-nums; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: linear-gradient(135deg, var(--rose-400), var(--wine-600));
+  color: #fff;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(109, 31, 53, 0.4);
+  transition: transform 0.3s var(--ease-spring), box-shadow 0.3s ease;
+}
+.btn:hover:not(:disabled) { transform: translateY(-3px) scale(1.03); box-shadow: 0 16px 30px rgba(109, 31, 53, 0.5); }
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--gold-soft);
+  border: 1px solid rgba(240, 210, 143, 0.55);
+  box-shadow: none;
+}
+.btn-ghost:hover:not(:disabled) { background: rgba(240, 210, 143, 0.12); box-shadow: none; }
+
+.btn-ghost.on-paper { color: var(--wine-600); border-color: rgba(109, 31, 53, 0.45); }
+.btn-ghost.on-paper:hover:not(:disabled) { background: rgba(109, 31, 53, 0.07); }
+
+/* ---------- Memoria 3D ---------- */
+.memory {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.8rem;
+  width: 100%;
+  max-width: 460px;
+  perspective: 900px;
+}
+
+.card {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.card-inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.6s var(--ease-out);
+  border-radius: 14px;
+}
+
+.card.is-up .card-inner { transform: rotateY(180deg); }
+.card:not(.is-up):hover .card-inner { transform: rotateY(-6deg) rotateX(6deg); }
+.card.is-up:hover .card-inner { transform: rotateY(180deg) rotateX(-6deg); }
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 14px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  font-size: 1.9rem;
+}
+
+.card-back {
+  background: linear-gradient(160deg, var(--wine-600), var(--wine-800));
+  color: var(--gold-soft);
+  border: 1px solid rgba(201, 154, 75, 0.7);
+  box-shadow: 0 10px 22px rgba(20, 2, 10, 0.35);
+}
+
+.card-front {
+  background: #fff;
+  color: var(--wine-600);
+  transform: rotateY(180deg);
+  border: 1px solid var(--rose-400);
+}
+
+.card.is-matched .card-front { background: var(--rose-200); }
+.card.is-matched .card-inner { animation: pulse-match 0.8s var(--ease-spring); }
+.card-img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- Sopa de letras ---------- */
+.wordgrid { display: grid; grid-template-columns: repeat(8, 2.4rem); gap: 0.3rem; }
+
+.wcell {
+  width: 2.4rem;
+  height: 2.4rem;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid rgba(201, 154, 75, 0.5);
+  background: #fff;
+  color: var(--wine-600);
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 3px 0 rgba(109, 31, 53, 0.12);
+  transition: transform 0.25s var(--ease-spring);
+}
+.wcell:hover { transform: translateY(-3px) scale(1.08); }
+.wcell.is-picked { background: var(--gold-soft); }
+.wcell.is-found { background: var(--rose-400); color: #fff; }
+
+.wordlist { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+
+.word-item {
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid var(--rose-400);
+  font-weight: 600;
+  color: var(--wine-600);
+  letter-spacing: 0.08em;
+  transition: background 0.3s ease;
+}
+.word-item.is-found { background: var(--rose-400); color: #fff; text-decoration: line-through; }
+
+/* ---------- Orden de recuerdos ---------- */
+.order-list { display: flex; flex-direction: column; gap: 0.6rem; width: 100%; max-width: 540px; margin: 0; padding: 0; list-style: none; }
+
+.order-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid rgba(201, 154, 75, 0.4);
+  box-shadow: 0 6px 16px rgba(109, 31, 53, 0.08);
+  transition: transform 0.4s var(--ease-spring), box-shadow 0.3s ease;
+  animation: fade-up 0.5s var(--ease-out) both;
+}
+.order-item:hover { transform: translateX(6px); box-shadow: 0 10px 22px rgba(109, 31, 53, 0.14); }
+.order-text { flex: 1; color: var(--ink); }
+
+.move-btn {
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 10px;
+  border: 1px solid var(--rose-400);
+  background: var(--rose-200);
+  color: var(--wine-600);
+  cursor: pointer;
+  transition: transform 0.25s var(--ease-spring);
+}
+.move-btn:hover:not(:disabled) { transform: scale(1.12); }
+.move-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* ---------- Burbuja final del día 3 ---------- */
+.future-bubble {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  width: 100%;
+  max-width: 580px;
+  padding: 1.1rem 1.3rem;
+  border-radius: 26px;
+  background: linear-gradient(135deg, #fffaf4, #f8e2e5);
+  border: 1px solid var(--rose-400);
+  box-shadow: 0 18px 40px rgba(109, 31, 53, 0.2);
+  color: var(--ink);
+  animation: bubble-in 0.9s var(--ease-spring) both;
+}
+
+.future-bubble::after {
+  content: "";
+  position: absolute;
+  left: 40px;
+  bottom: -11px;
+  width: 20px;
+  height: 20px;
+  background: #f8e2e5;
+  border-right: 1px solid var(--rose-400);
+  border-bottom: 1px solid var(--rose-400);
+  transform: rotate(45deg);
+}
+
+.future-photo {
+  flex: 0 0 auto;
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #fff;
+  animation: photo-pop 1s var(--ease-spring) 0.3s both, halo 2.4s ease-in-out 1.2s infinite;
+}
+
+.future-char { font-size: 3rem; animation: bob 1.2s ease-in-out infinite; }
+.future-text { margin: 0; font-family: var(--font-display); font-style: italic; font-size: 1.2rem; color: var(--wine-600); }
+.future-text strong { display: block; font-style: normal; font-family: var(--font-body); font-size: 1rem; }
+
+/* ---------- Mesa del relojero ---------- */
+.board { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; max-width: 100%; overflow-x: auto; padding: 0.25rem; }
+.board-row { display: flex; align-items: center; gap: 0.2rem; }
+
+.gblock {
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 6px;
+  background: linear-gradient(160deg, var(--wine-700), var(--wine-900));
+  box-shadow: 0 4px 0 var(--wine-950);
+}
+
+.bslot {
+  display: flex;
+  gap: 0.12rem;
+  padding: 0.1rem;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  cursor: pointer;
+  transition: transform 0.25s var(--ease-spring);
+}
+.bslot:hover { transform: translateY(-3px); }
+
+.gcell {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 7px;
+  border: 1px solid var(--gold);
+  background: #fff;
+  color: var(--wine-600);
+  font-weight: 700;
+  font-size: 1rem;
+  text-transform: uppercase;
+}
+.gcell.is-guide { background: var(--gold-soft); }
+.bslot.is-target .gcell { outline: 2px dashed var(--wine-600); }
+.bslot.is-ok .gcell { background: var(--rose-200); }
+.bslot.is-wrong .gcell { background: #f6d7dc; border-color: var(--wine-600); }
+
+.pieces { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; max-width: 640px; min-height: 2.8rem; }
+
+.piece-tile {
+  padding: 0.45rem 0.8rem;
+  border-radius: 11px;
+  border: 1px solid var(--rose-400);
+  background: #fff;
+  color: var(--wine-600);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgba(109, 31, 53, 0.15);
+  transition: transform 0.25s var(--ease-spring);
+}
+.piece-tile:hover { transform: translateY(-3px); }
+.piece-tile.is-selected { background: var(--wine-600); color: #fff; transform: translateY(-4px) rotateX(-12deg); }
+
+/* ---------- Piezas deslizantes ---------- */
+.slide-grid { display: grid; grid-template-columns: repeat(3, 4.8rem); gap: 0.5rem; perspective: 700px; }
+
+.sl-tile {
+  width: 4.8rem;
+  height: 4.8rem;
+  border-radius: 14px;
+  border: 1px solid var(--gold);
+  background: linear-gradient(160deg, var(--wine-600), var(--wine-800));
+  color: var(--gold-soft);
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 0 var(--wine-950), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: transform 0.3s var(--ease-spring);
+}
+.sl-tile:hover:not(:disabled) { transform: translateY(-3px) rotateX(10deg); }
+.sl-tile.is-empty { background: transparent; border: 1px dashed rgba(109, 31, 53, 0.4); box-shadow: none; cursor: default; }
+
+/* ---------- Mapa del mundo ---------- */
+.map-box { width: 100%; max-width: 760px; }
+
+.world-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(201, 154, 75, 0.4);
+  cursor: crosshair;
+  touch-action: manipulation;
+}
+
+.map-sea { fill: #dbe9f2; }
+.map-grat { fill: none; stroke: rgba(109, 31, 53, 0.12); stroke-width: 0.6; }
+.map-land { fill: #f3d6dc; stroke: #c9a0a8; stroke-width: 0.5; }
+.map-line { stroke: var(--wine-600); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.map-pin-guess { fill: var(--wine-600); stroke: #fff; stroke-width: 2; }
+.map-pin-true { fill: var(--gold); stroke: #fff; stroke-width: 2; }
+
+.map-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; }
+
+/* ---------- Ensamblador ---------- */
+.tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; max-width: 540px; perspective: 600px; }
+
+.tile {
+  width: 3.1rem;
+  height: 3.3rem;
+  border-radius: 12px;
+  border: 1px solid var(--gold);
+  background: linear-gradient(180deg, #fff, #fbe8ec);
+  color: var(--wine-600);
+  font-size: 1.5rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 0 rgba(109, 31, 53, 0.25);
+  transition: transform 0.3s var(--ease-spring), opacity 0.2s ease;
+}
+.tile:hover:not(:disabled) { transform: translateY(-4px) rotateX(12deg); }
+.tile:disabled { opacity: 0.3; cursor: default; }
+
+.slots { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+
+.slot-letter {
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.9rem;
+  border-bottom: 2px solid var(--gold);
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: var(--wine-600);
+  animation: fade-up 0.4s var(--ease-out) both;
+}
+
+/* ---------- Revelación final ---------- */
+.reveal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  text-align: center;
+}
+
+.reveal .code {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 7vw, 3.4rem);
+  letter-spacing: 0.28em;
+  font-weight: 800;
+  color: var(--wine-600);
+  animation: glow-dark 2.6s ease-in-out infinite alternate;
+}
+
+.reveal h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 5vw, 3rem);
+  color: var(--wine-600);
+}
+
+.reveal .big-date { margin: 0; font-weight: 600; color: var(--gold); letter-spacing: 0.1em; }
+.recap { max-width: 62ch; text-align: left; padding-left: 1.3rem; }
+.recap li { margin-bottom: 0.35rem; }
+
+.letter {
+  max-width: 60ch;
+  margin: 0.5rem 0 0;
+  padding: 1.2rem 1.4rem;
+  text-align: left;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.2rem;
+  border-radius: var(--radius-md);
+  border-left: 4px solid var(--rose-400);
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--ink);
+  box-shadow: 0 10px 24px rgba(109, 31, 53, 0.1);
+}
+
+.float-heart {
+  position: absolute;
+  bottom: -2rem;
+  color: var(--rose-400);
+  pointer-events: none;
+  animation: float-up linear infinite;
+}
+
+/* ---------- Pie ---------- */
+.footer { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.8rem; margin-top: 2.2rem; }
+
+/* ---------- Modo prueba ---------- */
+.sim-toggle {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 30;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+  background: var(--paper);
+  color: var(--wine-600);
+  font-size: 1.1rem;
+  opacity: 0.6;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.4s var(--ease-spring);
+}
+.sim-toggle:hover, .sim-toggle:focus-visible { opacity: 1; transform: rotate(60deg); }
+
+.sim-panel {
+  position: fixed;
+  right: 14px;
+  bottom: 68px;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 240px;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--gold);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-lg);
+}
+.sim-panel[hidden] { display: none; }
+.sim-panel label { font-size: 0.85rem; }
+
+.sim-panel select {
+  font: inherit;
+  padding: 0.45rem;
+  border-radius: 10px;
+  border: 1px solid var(--gold);
+  background: #fff;
+  color: var(--ink);
+}
+
+/* ---------- Animaciones ---------- */
+@keyframes orb-float {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(60px, 40px, 0) scale(1.15); }
+}
+@keyframes letter-wave {
+  0%, 100% { transform: translateY(0) rotateY(0deg); }
+  50% { transform: translateY(-10px) rotateY(18deg); }
+}
+@keyframes tilt-card {
+  0%, 100% { transform: translateZ(30px) rotateX(0deg); }
+  50% { transform: translateZ(40px) rotateX(6deg); }
+}
+@keyframes slide-3d {
+  from { opacity: 0; transform: rotateY(-35deg) translateX(40px); }
+  to { opacity: 1; transform: rotateY(0) translateX(0); }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes drop-in {
+  from { opacity: 0; transform: translateY(-20px) rotateX(-12deg); }
+  to { opacity: 1; transform: translateY(0) rotateX(0); }
+}
+@keyframes bubble-in {
+  from { opacity: 0; transform: translateX(-30px) scale(0.9); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes photo-pop {
+  from { opacity: 0; transform: scale(0.2) rotate(-25deg); }
+  to { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes halo {
+  0%, 100% { box-shadow: 0 0 0 3px var(--gold), 0 0 14px rgba(232, 165, 176, 0.6); }
+  50% { box-shadow: 0 0 0 3px var(--gold), 0 0 34px rgba(232, 165, 176, 1); }
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+@keyframes beat {
+  0%, 100% { transform: scale(1); }
+  15% { transform: scale(1.18); }
+  30% { transform: scale(1); }
+  45% { transform: scale(1.12); }
+}
+@keyframes pop {
+  from { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+  to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+}
+@keyframes pulse-match {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(6px); }
+}
+@keyframes shimmer {
+  from { background-position: 0% 0; }
+  to { background-position: 200% 0; }
+}
+@keyframes blink {
+  to { visibility: hidden; }
+}
+@keyframes glow-dark {
+  from { text-shadow: 0 0 4px rgba(179, 38, 63, 0.2); }
+  to { text-shadow: 0 0 18px rgba(179, 38, 63, 0.5); }
+}
+@keyframes float-up {
+  from { transform: translateY(0) rotate(-8deg); opacity: 0.9; }
+  to { transform: translateY(-110vh) rotate(8deg); opacity: 0; }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 640px) {
+  .wrap { padding-top: 1.5rem; }
+  .days { grid-template-columns: repeat(2, 1fr); }
+  .stage { padding: 1.1rem; }
+  .gcell, .gblock { width: 1.7rem; height: 1.7rem; font-size: 0.85rem; }
+  .slide-grid { grid-template-columns: repeat(3, 3.9rem); }
+  .sl-tile { width: 3.9rem; height: 3.9rem; }
+  .wordgrid { grid-template-columns: repeat(8, 2.1rem); }
+  .wcell { width: 2.1rem; height: 2.1rem; }
+  .cd-unit { min-width: 4.6rem; }
+  .future-bubble { flex-direction: column; text-align: center; }
+  .future-bubble::after { left: 50%; margin-left: -10px; }
+  .sim-panel { left: 14px; right: 14px; min-width: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div class="orb orb-a" aria-hidden="true"></div>
+<div class="orb orb-b" aria-hidden="true"></div>
+
+<div class="wrap">
+  <header class="masthead" data-tilt>
+    <p class="kicker">Tercer aniversario</p>
+    <h1 class="title" aria-label="VITZ"><span>V</span><span>I</span><span>T</span><span>Z</span></h1>
+    <p class="subtitle">Víctor & Itzel - Tres años juntos</p>
+    <div class="progress">
+      <div class="progress-label">
+        <span>Dias completados</span>
+        <span id="piece-count">0/9</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="piece-fill"></div>
+      </div>
+    </div>
+    <p id="mode-badge" class="mode-badge" hidden></p>
+  </header>
+
+  <section class="countdown panel" id="countdown" data-tilt hidden>
+    <p class="countdown-title" id="cd-title">Cuenta atrás</p>
+    <p class="countdown-sub" id="cd-sub"></p>
+    <div class="countdown-grid">
+      <div class="cd-unit"><span class="cd-num" id="cd-h">--</span><span class="cd-lbl">Horas</span></div>
+      <span class="cd-sep" aria-hidden="true">:</span>
+      <div class="cd-unit"><span class="cd-num" id="cd-m">--</span><span class="cd-lbl">Minutos</span></div>
+      <span class="cd-sep" aria-hidden="true">:</span>
+      <div class="cd-unit"><span class="cd-num" id="cd-s">--</span><span class="cd-lbl">Segundos</span></div>
+    </div>
+  </section>
+
+  <section class="memories panel" data-tilt aria-labelledby="memories-title">
+    <h2 class="section-title" id="memories-title">Nuestros recuerdos</h2>
+    <div class="carousel" id="carousel">
+      <div class="slides" id="slides"></div>
+      <div class="carousel-controls">
+        <button type="button" class="car-btn" id="car-prev" aria-label="Foto anterior">‹</button>
+        <div class="dots" id="dots"></div>
+        <button type="button" class="car-btn" id="car-next" aria-label="Foto siguiente">›</button>
+      </div>
+    </div>
+  </section>
+
+  <nav class="days" id="day-nav" aria-label="Días de la cuenta atrás"></nav>
+
+  <main class="stage panel" id="stage" data-tilt></main>
+
+  <footer class="footer">
+    <button type="button" class="btn btn-ghost" id="reset-btn">Reiniciar progreso</button>
+  </footer>
+</div>
+
+<button type="button" class="sim-toggle" id="sim-toggle" aria-expanded="false" aria-controls="sim-panel" aria-label="Abrir modo prueba">⚙</button>
+<div class="sim-panel" id="sim-panel" hidden>
+  <label for="sim-select">Simular día (solo para probar)</label>
+  <select id="sim-select">
+    <option value="">Fecha real del sistema</option>
+    <option value="1">Día 1 · lunes 30 nov</option>
+    <option value="2">Día 2 · martes 1 dic</option>
+    <option value="3">Día 3 · miércoles 2 dic</option>
+    <option value="4">Día 4 · jueves 3 dic</option>
+    <option value="5">Día 5 · viernes 4 dic</option>
+    <option value="6">Día 6 · sábado 5 dic</option>
+    <option value="7">Día 7 · domingo 6 dic</option>
+  </select>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+<script>
+(() => {
+  "use strict";
+
+  const STORAGE_KEY = "vitz-3-aniversario-v3";
+  const TARGET = "0127VZPRG";
+  const TOTAL_DAYS = 7;
+  const MS_PER_DAY = 86400000;
+  // Día 1 = lunes 30 de noviembre de 2026 (hora local).
+  const START = new Date(2026, 10, 30);
+  const SYMBOLS = ["♥", "✿", "☾", "✦"];
+  const PHOTO_VICTOR = "imagenes/foto_victor.jpeg";
+
+  // Fotos del carrusel (sin textos). foto_victor.jpeg se usa en el día 3, así que no entra aquí.
+  const PHOTOS = [
+    { src: "imagenes/vitz.jpeg", alt: "Recuerdo de Víctor e Itzel" },
+    { src: "imagenes/vitz_albania_corazon.jpeg", alt: "Recuerdo de Albania" },
+    { src: "imagenes/vitz_albania1.jpeg", alt: "Recuerdo de Albania" },
+    { src: "imagenes/vitz_albania2.jpeg", alt: "Recuerdo de Albania" },
+    { src: "imagenes/vitz_albania3.jpeg", alt: "Recuerdo de Albania" },
+    { src: "imagenes/vitz_boda.jpeg", alt: "Recuerdo de la boda" },
+    { src: "imagenes/vitz_bonitos.jpeg", alt: "Recuerdo de Víctor e Itzel" },
+    { src: "imagenes/vitz_espejo1.jpeg", alt: "Recuerdo de Víctor e Itzel" },
+    { src: "imagenes/vitz_espejo2.jpeg", alt: "Recuerdo de Víctor e Itzel" },
+    { src: "imagenes/vitz_espejo3.jpeg", alt: "Recuerdo de Víctor e Itzel" },
+    { src: "imagenes/vitz_galicia.jpeg", alt: "Recuerdo de Galicia" },
+    { src: "imagenes/vitz_graciosa.jpeg", alt: "Recuerdo gracioso" },
+    { src: "imagenes/vitz_madrid_salvaje25.jpeg", alt: "Recuerdo de Madrid" },
+    { src: "imagenes/vitz_oporto.jpeg", alt: "Recuerdo de Oporto" },
+    { src: "imagenes/vitz_valencia.jpeg", alt: "Recuerdo de Valencia" }
+  ];
+
+  // Fotos de los peluches del día 1.
+  const MEMORY_PHOTOS = [
+    { src: "imagenes/hijos1.jpeg", label: "Peluche 1" },
+    { src: "imagenes/hijos2.jpeg", label: "Peluche 2" },
+    { src: "imagenes/hijos3.jpeg", label: "Peluche 3" },
+    { src: "imagenes/hijos4.jpeg", label: "Peluche 4" }
+  ];
+
+  // Frase del crucigrama del día 4, palabra a palabra.
+  const BOARD_WORDS = [
+    "TE", "QUIERO", "UN", "MONTÓN", "CADA", "DÍA", "MÁS",
+    "ESPERO", "PODER", "VIVIR", "TODA", "NUESTRA", "VIDA", "JUNTOS",
+    "ESTAR", "SIEMPRE", "EL", "UNO", "PARA", "EL", "OTRO",
+    "Y", "FORMAR", "UNA", "FAMILIA", "INCREÍBLE"
+  ];
+  const BOARD_COLS = 12;
+
+  const DAYS = [
+    {
+      n: 1,
+      title: "Parejas de nuestros hijos",
+      note: "Encuentra las parejas de nuestros hijos para recibir tu pista del dia.",
+      reward: "El mes de nacimiento de Tigreton / el día de nacimiento de Gruñon.",
+      tokens: ["0", "1", "2", "7"]
+    },
+    {
+      n: 2,
+      title: "Sopa de letras",
+      note: "Hay cuatro palabras escondidas que nos representan.",
+      reward: "Las palabras eran AMOR, VITZ, BESO y JUNTOS. Alomejor alguna de ellas es importante...",
+      tokens: []
+    },
+    {
+      n: 3,
+      title: "Nuestra historia en orden",
+      note: "Ponlos del más antiguo al más reciente.",
+      reward: "¿Iniciales?",
+      tokens: []
+    },
+    {
+      n: 4,
+      title: "Mesa del relojero",
+      note: "Como se lo mucho que te gustan, aqui tienes una, no podía faltar.",
+      reward: "Te quiero un montón, cada día más, espero poder vivir toda nuestra vida juntos, estar siempre el uno para el otro y formar una familia increíble.",
+      tokens: []
+    },
+    {
+      n: 5,
+      title: "Piezas deslizantes",
+      note: "Ordena las piezas del 1 al 8 deslizándolas hacia el hueco hasta dejarlo al final.",
+      reward: "La primera letra de mi nombre y tu favorita del tuyo forman...",
+      tokens: ["V", "Z"]
+    },
+    {
+      n: 6,
+      title: "Mapa del mundo",
+      note: "Te diré 25 países. Toca en el mapa dónde crees que está cada uno. La distancia se mide hasta el borde más cercano del país, y si tocas dentro, son 0 km. La suma tiene que quedar por debajo de 5.000 km para ganar una pista...o quizás no es tan pista...HUSH HUSH HUSH.",
+      reward: "Repasalos uno a uno...habrá alguno mas importante que el resto?",
+      tokens: ["P", "R", "G"]
+    },
+    {
+      n: 7,
+      title: "La gran revelación",
+      note: "Ya tienes casi todas las piezas. Ordénalas hasta formar el código secreto.",
+      reward: "",
+      tokens: []
+    }
+  ];
+
+  const LETTER = "Tres años después sigo eligiéndote a ti, cada día me levanto pensando en ti, me acuesto pensando en ti y sueño contigo. Gracias por estos tres años y cada día de ellos, y gracias por los proximos infinitos años y días que nos quedan juntos.";
+
+  const $ = (id) => document.getElementById(id);
+  const els = {
+    nav: $("day-nav"),
+    stage: $("stage"),
+    pieceCount: $("piece-count"),
+    pieceFill: $("piece-fill"),
+    modeBadge: $("mode-badge"),
+    resetBtn: $("reset-btn"),
+    simToggle: $("sim-toggle"),
+    simPanel: $("sim-panel"),
+    simSelect: $("sim-select"),
+    slides: $("slides"),
+    dots: $("dots"),
+    prev: $("car-prev"),
+    next: $("car-next"),
+    carousel: $("carousel"),
+    canvas: $("bg"),
+    countdown: $("countdown"),
+    cdTitle: $("cd-title"),
+    cdSub: $("cd-sub"),
+    cdH: $("cd-h"),
+    cdM: $("cd-m"),
+    cdS: $("cd-s")
+  };
+
+  let state = load();
+  let selected = null;
+  let replayDay = null;
+  let cleanups = [];
+  let countdownDay = null;
+
+  /* ---------- Utilidades ---------- */
+
+  function h(tag, props = {}, ...children) {
+    const node = document.createElement(tag);
+    for (const [key, value] of Object.entries(props)) {
+      if (value === undefined || value === null || value === false) continue;
+      if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+      else if (value === true) node.setAttribute(key, "");
+      else node.setAttribute(key, String(value));
+    }
+    for (const child of children.flat()) {
+      if (child === null || child === undefined || child === false) continue;
+      node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+    }
+    return node;
+  }
+
+  function se(tag, attrs = {}, ...children) {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [key, value] of Object.entries(attrs)) {
+      if (value === undefined || value === null || value === false) continue;
+      node.setAttribute(key, String(value));
+    }
+    for (const child of children.flat()) {
+      if (child === null || child === undefined || child === false) continue;
+      node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+    }
+    return node;
+  }
+
+  function onCleanup(fn) {
+    cleanups.push(fn);
+  }
+
+  function runCleanups() {
+    const list = cleanups;
+    cleanups = [];
+    list.forEach((fn) => {
+      try { fn(); } catch (err) { /* el elemento ya no existe */ }
+    });
+  }
+
+  function shuffle(list) {
+    const copy = list.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  // Celdas entre a y b si están en línea recta (horizontal, vertical o diagonal).
+  function lineCells(a, b) {
+    const dR = b.r - a.r;
+    const dC = b.c - a.c;
+    if (!(dR === 0 || dC === 0 || Math.abs(dR) === Math.abs(dC))) return null;
+    const steps = Math.max(Math.abs(dR), Math.abs(dC));
+    const stepR = Math.sign(dR);
+    const stepC = Math.sign(dC);
+    const cells = [];
+    for (let k = 0; k <= steps; k++) {
+      cells.push({ r: a.r + stepR * k, c: a.c + stepC * k });
+    }
+    return cells;
+  }
+
+  /* ---------- Fondo: corazones 3D en canvas ---------- */
+
+  function startBackground() {
+    const canvas = els.canvas;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const COUNT = 26;
+    let w = 0;
+    let hgt = 0;
+    let dpr = 1;
+    let parts = [];
+
+    function make(i) {
+      return {
+        x: Math.random(),
+        y: Math.random(),
+        z: 0.3 + Math.random() * 0.9,
+        spin: (Math.random() - 0.5) * 0.02,
+        rot: Math.random() * Math.PI * 2,
+        sway: Math.random() * Math.PI * 2,
+        speed: 0.00005 + Math.random() * 0.00007,
+        glyph: i % 3 === 0 ? "✦" : "♥"
+      };
+    }
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      hgt = window.innerHeight;
+      canvas.width = w * dpr;
+      canvas.height = hgt * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!parts.length) parts = Array.from({ length: COUNT }, (_, i) => make(i));
+    }
+
+    let last = performance.now();
+    function frame(now) {
+      const dt = Math.min(64, now - last);
+      last = now;
+      ctx.clearRect(0, 0, w, hgt);
+      for (const p of parts) {
+        p.y -= p.speed * dt * p.z;
+        p.sway += 0.0015 * dt;
+        p.rot += p.spin * dt;
+        if (p.y < -0.05) {
+          p.y = 1.05;
+          p.x = Math.random();
+        }
+        const size = 14 + 30 * p.z;
+        const x = (p.x + Math.sin(p.sway) * 0.02) * w;
+        const y = p.y * hgt;
+        const alpha = 0.12 + 0.2 * p.z;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(p.rot);
+        ctx.scale(1, 0.6 + 0.4 * Math.abs(Math.cos(p.rot * 0.8)));
+        ctx.font = `${size}px "Segoe UI Emoji", "Apple Color Emoji", serif`;
+        ctx.fillStyle = `rgba(242, 196, 203, ${alpha})`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(p.glyph, 0, 0);
+        ctx.restore();
+      }
+      if (!reduce) requestAnimationFrame(frame);
+    }
+
+    resize();
+    window.addEventListener("resize", resize);
+    requestAnimationFrame((t) => {
+      last = t;
+      frame(t);
+    });
+  }
+
+  /* ---------- Inclinación 3D de paneles con el ratón ---------- */
+
+  function startTilt() {
+    if (window.matchMedia("(hover: none)").matches) return;
+    document.addEventListener("pointermove", (e) => {
+      const el = e.target instanceof Element ? e.target.closest("[data-tilt]") : null;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      el.style.transform = `rotateX(${(-y * 5).toFixed(2)}deg) rotateY(${(x * 7).toFixed(2)}deg)`;
+    });
+    document.addEventListener("pointerout", (e) => {
+      const el = e.target instanceof Element ? e.target.closest("[data-tilt]") : null;
+      if (el && !el.contains(e.relatedTarget)) el.style.transform = "";
+    });
+  }
+
+  /* ---------- Estado y fechas ---------- */
+
+  function defaults() {
+    return { done: {}, sim: null };
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaults();
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return defaults();
+      return {
+        done: parsed.done && typeof parsed.done === "object" ? parsed.done : {},
+        sim: Number.isInteger(parsed.sim) ? parsed.sim : null
+      };
+    } catch (err) {
+      return defaults();
+    }
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (err) {
+      /* sin almacenamiento: el progreso vive solo en la sesión */
+    }
+  }
+
+  function activeSim() {
+    return Number.isInteger(state.sim) && state.sim >= 1 && state.sim <= TOTAL_DAYS ? state.sim : null;
+  }
+
+  function localMidnight(d) {
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+
+  function unlockedDay() {
+    const sim = activeSim();
+    if (sim) return sim;
+    const diff = Math.round((localMidnight(new Date()) - START) / MS_PER_DAY);
+    return Math.min(TOTAL_DAYS, Math.max(1, diff + 1));
+  }
+
+  function dayDate(n) {
+    return new Date(START.getFullYear(), START.getMonth(), START.getDate() + (n - 1));
+  }
+
+  function formatDate(d) {
+    return d.toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
+  }
+
+  function collectedTokens() {
+    return DAYS.filter((day) => state.done[day.n]).flatMap((day) => day.tokens);
+  }
+
+  /* ---------- Minijuegos ---------- */
+
+  // Día 1: memoria de parejas con volteo 3D.
+  function gameMemory(box, onWin) {
+    const deck = shuffle([0, 1, 2, 3, 0, 1, 2, 3]);
+    const open = [];
+    const matched = new Set();
+    let busy = false;
+    let won = false;
+    let timer = 0;
+
+    onCleanup(() => clearTimeout(timer));
+
+    const status = h("p", { class: "readout", "aria-live": "polite" }, "Encuentra las cuatro parejas.");
+
+    function face(idx) {
+      const photo = MEMORY_PHOTOS[idx];
+      if (!photo.src) return document.createTextNode(SYMBOLS[idx]);
+      return h("img", {
+        class: "card-img",
+        src: photo.src,
+        alt: photo.label,
+        loading: "lazy",
+        onerror: (e) => e.currentTarget.replaceWith(document.createTextNode(SYMBOLS[idx]))
+      });
+    }
+
+    const cards = deck.map((_, i) => {
+      const front = h("span", { class: "card-face card-front" });
+      const back = h("span", { class: "card-face card-back", "aria-hidden": "true" }, "?");
+      const inner = h("span", { class: "card-inner" }, back, front);
+      const btn = h("button", { type: "button", class: "card", "aria-label": "Carta boca abajo" }, inner);
+      btn.addEventListener("click", () => flip(i));
+      return { btn, front };
+    });
+
+    function paint() {
+      cards.forEach(({ btn, front }, i) => {
+        const up = open.includes(i) || matched.has(i);
+        btn.classList.toggle("is-up", up);
+        btn.classList.toggle("is-matched", matched.has(i));
+        front.replaceChildren(up ? face(deck[i]) : document.createTextNode(""));
+        btn.disabled = matched.has(i);
+      });
+    }
+
+    function flip(i) {
+      if (busy || won || open.includes(i) || matched.has(i)) return;
+      open.push(i);
+      paint();
+      if (open.length < 2) return;
+      busy = true;
+      const [a, b] = open;
+      if (deck[a] === deck[b]) {
+        matched.add(a);
+        matched.add(b);
+        open.length = 0;
+        busy = false;
+        paint();
+        status.textContent = "¡Pareja encontrada!";
+        if (matched.size === deck.length) {
+          won = true;
+          status.textContent = "Ya están todas.";
+          onWin();
+        }
+      } else {
+        status.textContent = "Casi. Vuelve a intentarlo.";
+        timer = setTimeout(() => {
+          open.length = 0;
+          busy = false;
+          paint();
+        }, 900);
+      }
+    }
+
+    box.append(h("div", { class: "memory" }, ...cards.map((c) => c.btn)), status);
+    paint();
+  }
+
+  // Día 2: sopa de palabras 8x8.
+  function gameWordSearch(box, onWin) {
+    const SIZE = 8;
+    const WORDS = ["AMOR", "VITZ", "BESO", "JUNTOS"];
+    const PLACEMENTS = [
+      { w: "AMOR", r: 0, c: 0, dr: 0, dc: 1 },
+      { w: "VITZ", r: 2, c: 5, dr: 1, dc: 0 },
+      { w: "BESO", r: 3, c: 0, dr: 1, dc: 1 },
+      { w: "JUNTOS", r: 7, c: 0, dr: 0, dc: 1 }
+    ];
+    const FILL = "ABCDEFGHILMNOPRSTUVZ";
+
+    const grid = Array.from({ length: SIZE }, () =>
+      Array.from({ length: SIZE }, () => FILL[Math.floor(Math.random() * FILL.length)])
+    );
+    PLACEMENTS.forEach((p) => {
+      [...p.w].forEach((ch, k) => {
+        grid[p.r + p.dr * k][p.c + p.dc * k] = ch;
+      });
+    });
+
+    const found = new Set();
+    const cellEls = [];
+    const itemEls = new Map();
+    let first = null;
+    let won = false;
+
+    const status = h("p", { class: "readout", "aria-live": "polite" }, "Toca la primera letra de una palabra.");
+    const gridEl = h("div", { class: "wordgrid" });
+
+    for (let r = 0; r < SIZE; r++) {
+      for (let c = 0; c < SIZE; c++) {
+        const btn = h("button", {
+          type: "button",
+          class: "wcell",
+          "aria-label": `Letra ${grid[r][c]}, fila ${r + 1}, columna ${c + 1}`
+        }, grid[r][c]);
+        btn.addEventListener("click", () => pick(r, c));
+        cellEls.push(btn);
+        gridEl.append(btn);
+      }
+    }
+
+    const list = h("ul", { class: "wordlist" }, ...WORDS.map((w) => {
+      const li = h("li", { class: "word-item" }, w);
+      itemEls.set(w, li);
+      return li;
+    }));
+
+    function clearPick() {
+      if (first) cellEls[first.r * SIZE + first.c].classList.remove("is-picked");
+      first = null;
+    }
+
+    function pick(r, c) {
+      if (won) return;
+      if (!first) {
+        first = { r, c };
+        cellEls[r * SIZE + c].classList.add("is-picked");
+        status.textContent = "Ahora toca la última letra de la palabra.";
+        return;
+      }
+      if (first.r === r && first.c === c) {
+        clearPick();
+        status.textContent = "Selección cancelada.";
+        return;
+      }
+      const path = lineCells(first, { r, c });
+      clearPick();
+      if (!path) {
+        status.textContent = "Las letras tienen que estar en línea recta.";
+        return;
+      }
+      const str = path.map((p) => grid[p.r][p.c]).join("");
+      const reversed = [...str].reverse().join("");
+      const hit = WORDS.find((w) => !found.has(w) && (w === str || w === reversed));
+      if (!hit) {
+        status.textContent = "Esa palabra no está en la lista :(";
+        return;
+      }
+      found.add(hit);
+      path.forEach((p) => cellEls[p.r * SIZE + p.c].classList.add("is-found"));
+      itemEls.get(hit).classList.add("is-found");
+      status.textContent = `¡Encontrada: ${hit}!`;
+      if (found.size === WORDS.length) {
+        won = true;
+        status.textContent = "Las cuatro palabras, completas.";
+        onWin();
+      }
+    }
+
+    box.append(gridEl, list, status);
+  }
+
+  // Día 3: ordenar recuerdos. Al acertar aparece la burbuja con tu foto.
+  function gameOrder(box, onWin) {
+    const CORRECT = ["Ese halloween", "Cicatriz con el patineto", "Albania 😭", "Boda VITZ"];
+    let order = shuffle(CORRECT.map((_, i) => i));
+    while (order.every((v, i) => v === i)) order = shuffle(CORRECT.map((_, i) => i));
+    let won = false;
+
+    const status = h("p", { class: "readout", "aria-live": "polite" }, "Ordena los recuerdos del más antiguo al más reciente.");
+    const list = h("ol", { class: "order-list" });
+    const bubbleSlot = h("div", {});
+
+    function move(pos, dir) {
+      if (won) return;
+      const target = pos + dir;
+      if (target < 0 || target >= order.length) return;
+      [order[pos], order[target]] = [order[target], order[pos]];
+      render();
+      check();
+    }
+
+    function render() {
+      const items = order.map((idx, pos) => {
+        const up = h("button", {
+          type: "button",
+          class: "move-btn",
+          "aria-label": `Subir ${CORRECT[idx]}`,
+          disabled: pos === 0 || won,
+          onclick: () => move(pos, -1)
+        }, "↑");
+        const down = h("button", {
+          type: "button",
+          class: "move-btn",
+          "aria-label": `Bajar ${CORRECT[idx]}`,
+          disabled: pos === order.length - 1 || won,
+          onclick: () => move(pos, 1)
+        }, "↓");
+        return h("li", { class: "order-item" }, h("span", { class: "order-text" }, CORRECT[idx]), up, down);
+      });
+      list.replaceChildren(...items);
+    }
+
+    function check() {
+      if (!order.every((v, i) => v === i)) {
+        status.textContent = "Todavía no está en orden.";
+        return;
+      }
+      won = true;
+      render();
+      status.textContent = "Ese es nuestro orden.";
+      bubbleSlot.append(futureBubble());
+      onWin(4800);
+    }
+
+    box.append(list, status, bubbleSlot);
+    render();
+  }
+
+  // Día 4: mesa del relojero.
+  function packRows(words) {
+    const rows = [];
+    let row = [];
+    let width = 0;
+    for (const w of words) {
+      const need = row.length === 0 ? w.length : width + 1 + w.length;
+      if (need > BOARD_COLS) {
+        rows.push(row);
+        row = [w];
+        width = w.length;
+      } else {
+        row.push(w);
+        width = need;
+      }
+    }
+    if (row.length) rows.push(row);
+    return rows;
+  }
+
+  function gameCrossword(box, onWin) {
+    const slots = [];
+    const pieces = BOARD_WORDS.map((word, id) => ({
+      id,
+      word,
+      text: word.length >= 3 ? word.slice(1) : word,
+      placed: false
+    }));
+    const trayOrder = shuffle(pieces);
+    let selectedPiece = null;
+    let won = false;
+
+    const status = h("p", { class: "readout", "aria-live": "polite" }, "Elige una pieza de la bandeja y después su casilla.");
+    const boardEl = h("div", { class: "board" });
+    const trayEl = h("div", { class: "pieces" });
+
+    for (const row of packRows(BOARD_WORDS)) {
+      const items = [];
+      let used = 0;
+      row.forEach((word, idx) => {
+        if (idx > 0) {
+          items.push(h("span", { class: "gblock", "aria-hidden": "true" }));
+          used += 1;
+        }
+        const guide = word.length >= 3;
+        const cells = [...word].map(() => h("span", { class: "gcell" }));
+        const el = h("button", { type: "button", class: "bslot", "aria-label": `Casilla de ${word.length} letras` }, ...cells);
+        const slot = { word, guide, cells, el, pieceId: null };
+        el.addEventListener("click", () => tapSlot(slot));
+        slots.push(slot);
+        items.push(el);
+        used += word.length;
+      });
+      for (let p = used; p < BOARD_COLS; p++) {
+        items.push(h("span", { class: "gblock", "aria-hidden": "true" }));
+      }
+      boardEl.append(h("div", { class: "board-row" }, ...items));
+    }
+
+    function freeCount(slot) {
+      return slot.cells.length - (slot.guide ? 1 : 0);
+    }
+
+    function paint() {
+      slots.forEach((slot) => {
+        const piece = slot.pieceId === null ? null : pieces[slot.pieceId];
+        slot.cells.forEach((cell, i) => {
+          let ch = "";
+          if (slot.guide && i === 0) ch = slot.word[0];
+          else if (piece) ch = piece.text[slot.guide ? i - 1 : i];
+          cell.textContent = ch;
+          cell.classList.toggle("is-guide", Boolean(slot.guide && i === 0));
+        });
+        const ok = Boolean(piece && piece.word === slot.word);
+        slot.el.classList.toggle("is-ok", ok);
+        slot.el.classList.toggle("is-wrong", Boolean(piece && !ok));
+        const fits = Boolean(selectedPiece && slot.pieceId === null && selectedPiece.text.length === freeCount(slot));
+        slot.el.classList.toggle("is-target", fits);
+      });
+      trayEl.replaceChildren(...trayOrder
+        .filter((p) => !p.placed)
+        .map((p) => {
+          const isSel = Boolean(selectedPiece && selectedPiece.id === p.id);
+          return h("button", {
+            type: "button",
+            class: isSel ? "piece-tile is-selected" : "piece-tile",
+            "aria-pressed": String(isSel),
+            "aria-label": `Pieza para ${p.word}`,
+            onclick: () => choose(p)
+          }, p.text);
+        }));
+    }
+
+    function choose(piece) {
+      if (won || piece.placed) return;
+      selectedPiece = selectedPiece && selectedPiece.id === piece.id ? null : piece;
+      status.textContent = selectedPiece
+        ? "Pieza elegida. Ahora toca una casilla de su mismo tamaño."
+        : "Elige una pieza de la bandeja y después su casilla.";
+      paint();
+    }
+
+    function tapSlot(slot) {
+      if (won) return;
+      if (slot.pieceId !== null) {
+        pieces[slot.pieceId].placed = false;
+        slot.pieceId = null;
+        selectedPiece = null;
+        status.textContent = "Pieza devuelta a la bandeja.";
+        paint();
+        return;
+      }
+      if (!selectedPiece) {
+        status.textContent = "Primero elige una pieza de la bandeja.";
+        return;
+      }
+      if (selectedPiece.text.length !== freeCount(slot)) {
+        status.textContent = "Esa pieza no cabe en esta casilla.";
+        return;
+      }
+      slot.pieceId = selectedPiece.id;
+      selectedPiece.placed = true;
+      selectedPiece = null;
+      paint();
+      check();
+    }
+
+    function check() {
+      if (!slots.every((s) => s.pieceId !== null)) return;
+      const wrong = slots.filter((s) => pieces[s.pieceId].word !== s.word).length;
+      if (wrong > 0) {
+        status.textContent = `Hay ${wrong} ${wrong === 1 ? "pieza que no encaja" : "piezas que no encajan"}. Toca su casilla para devolverla.`;
+        return;
+      }
+      won = true;
+      status.textContent = "¡La mesa del relojero está completa!";
+      onWin();
+    }
+
+    box.append(boardEl, trayEl, status);
+    paint();
+  }
+
+  // Día 5: piezas deslizantes 3x3. Se mezcla con movimientos reales, así siempre tiene solución.
+  function gameSlide(box, onWin) {
+    const SOLVED = [1, 2, 3, 4, 5, 6, 7, 8, 0];
+    let won = false;
+
+    const status = h("p", { class: "readout", "aria-live": "polite" }, "Ordena las piezas hasta dejar el hueco al final.");
+
+    function neighbors(e) {
+      const r = Math.floor(e / 3);
+      const c = e % 3;
+      const out = [];
+      if (r > 0) out.push(e - 3);
+      if (r < 2) out.push(e + 3);
+      if (c > 0) out.push(e - 1);
+      if (c < 2) out.push(e + 1);
+      return out;
+    }
+
+    function scramble() {
+      const t = [...SOLVED];
+      let e = 8;
+      let last = -1;
+      for (let k = 0; k < 300; k++) {
+        const opts = neighbors(e).filter((n) => n !== last);
+        const n = opts[Math.floor(Math.random() * opts.length)];
+        [t[e], t[n]] = [t[n], t[e]];
+        last = e;
+        e = n;
+      }
+      return t.every((v, i) => v === SOLVED[i]) ? scramble() : t;
+    }
+
+    const tiles = scramble();
+
+    const btns = tiles.map((_, i) => {
+      const b = h("button", { type: "button", class: "sl-tile", "aria-label": `Pieza en posición ${i + 1}` });
+      b.addEventListener("click", () => move(i));
+      return b;
+    });
+
+    function paint() {
+      tiles.forEach((v, i) => {
+        const b = btns[i];
+        b.textContent = v ? String(v) : "";
+        b.classList.toggle("is-empty", v === 0);
+        b.disabled = v === 0;
+      });
+    }
+
+    function move(i) {
+      if (won) return;
+      const e = tiles.indexOf(0);
+      if (!neighbors(e).includes(i)) return;
+      [tiles[e], tiles[i]] = [tiles[i], tiles[e]];
+      paint();
+      if (tiles.every((v, k) => v === SOLVED[k])) {
+        won = true;
+        status.textContent = "¡Muy bien! Las piezas están en su sitio.";
+        onWin();
+      }
+    }
+
+    box.append(h("div", { class: "slide-grid" }, ...btns), status);
+    paint();
+  }
+
+  // Día 6: mapa del mundo. Hay que situar 25 países; la suma de las distancias tiene que quedar por debajo de 5.000 km.
+  // Las coordenadas son aproximadas, en el centro de cada país.
+  const MAP_COUNTRIES = [
+    { name: "España", lat: 40.0, lon: -4.0 },
+    { name: "Francia", lat: 46.6, lon: 2.2 },
+    { name: "Alemania", lat: 51.2, lon: 10.4 },
+    { name: "Italia", lat: 42.8, lon: 12.6 },
+    { name: "Portugal", lat: 39.6, lon: -8.0 },
+    { name: "Reino Unido", lat: 54.0, lon: -2.5 },
+    { name: "Irlanda", lat: 53.4, lon: -8.0 },
+    { name: "Países Bajos", lat: 52.2, lon: 5.3 },
+    { name: "Bélgica", lat: 50.5, lon: 4.5 },
+    { name: "Suiza", lat: 46.8, lon: 8.2 },
+    { name: "Austria", lat: 47.5, lon: 14.5 },
+    { name: "República Checa", lat: 49.8, lon: 15.5 },
+    { name: "Polonia", lat: 52.1, lon: 19.4 },
+    { name: "Grecia", lat: 39.1, lon: 22.9 },
+    { name: "Noruega", lat: 61.0, lon: 8.5 },
+    { name: "Suecia", lat: 62.0, lon: 15.0 },
+    { name: "Finlandia", lat: 64.0, lon: 26.0 },
+    { name: "Islandia", lat: 65.0, lon: -18.5 },
+    { name: "Marruecos", lat: 31.8, lon: -7.1 },
+    { name: "Egipto", lat: 26.8, lon: 30.8 },
+    { name: "Estados Unidos", lat: 39.8, lon: -98.6 },
+    { name: "Canadá", lat: 56.1, lon: -106.3 },
+    { name: "Brasil", lat: -14.2, lon: -51.9 },
+    { name: "Japón", lat: 36.2, lon: 138.3 },
+    { name: "Australia", lat: -25.3, lon: 133.8 }
+  ];
+  const MAP_MAX_KM = 5000;
+  // Nombre de cada país en el dataset world-atlas (para localizar su forma en el mapa).
+  const MAP_NAMES = {
+    "España": "Spain",
+    "Francia": "France",
+    "Alemania": "Germany",
+    "Italia": "Italy",
+    "Portugal": "Portugal",
+    "Reino Unido": "United Kingdom",
+    "Irlanda": "Ireland",
+    "Países Bajos": "Netherlands",
+    "Bélgica": "Belgium",
+    "Suiza": "Switzerland",
+    "Austria": "Austria",
+    "República Checa": "Czechia",
+    "Polonia": "Poland",
+    "Grecia": "Greece",
+    "Noruega": "Norway",
+    "Suecia": "Sweden",
+    "Finlandia": "Finland",
+    "Islandia": "Iceland",
+    "Marruecos": "Morocco",
+    "Egipto": "Egypt",
+    "Estados Unidos": "United States of America",
+    "Canadá": "Canada",
+    "Brasil": "Brazil",
+    "Japón": "Japan",
+    "Australia": "Australia"
+  };
+  const MAP_W = 960;
+  const MAP_H = 480;
+  const WORLD_URL = "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json";
+  let worldPromise = null;
+  let countryFeatures = [];
+
+  function loadWorld() {
+    if (!worldPromise) {
+      worldPromise = fetch(WORLD_URL)
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        })
+        .catch((err) => {
+          worldPromise = null;
+          throw err;
+        });
+    }
+    return worldPromise;
+  }
+
+  // Distancia en km entre dos puntos de la Tierra (fórmula del haversine).
+  function haversineKm(a, b) {
+    const rad = (deg) => (deg * Math.PI) / 180;
+    const dLat = rad(b.lat - a.lat);
+    const dLon = rad(b.lon - a.lon);
+    const s = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
+    return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(s)));
+  }
+
+  function formatKm(km) {
+    return Math.round(km).toLocaleString("es-ES");
+  }
+
+  // Puntos del contorno de un país, con segmentos interpolados cada 1 grado para no perder bordes largos.
+  function shapePoints(geometry) {
+    const points = [];
+    const rings = geometry.type === "Polygon" ? geometry.coordinates : geometry.coordinates.flat();
+    rings.forEach((ring) => {
+      for (let i = 0; i < ring.length - 1; i++) {
+        const [lon1, lat1] = ring[i];
+        const [lon2, lat2] = ring[i + 1];
+        const steps = Math.max(1, Math.ceil(Math.max(Math.abs(lon2 - lon1), Math.abs(lat2 - lat1))));
+        for (let s = 0; s < steps; s++) {
+          const t = s / steps;
+          points.push({ lon: lon1 + (lon2 - lon1) * t, lat: lat1 + (lat2 - lat1) * t });
+        }
+      }
+    });
+    return points;
+  }
+
+  // 0 km si el clic cae dentro del país; si no, la distancia al punto más cercano de su contorno.
+  function distanceToTargetKm(clicked, target) {
+    const feature = countryFeatures.find((f) => f.properties && f.properties.name === MAP_NAMES[target.name]);
+    if (!feature || !feature.geometry) return haversineKm(clicked, target);
+    if (window.d3.geoContains(feature, [clicked.lon, clicked.lat])) return 0;
+    let best = Infinity;
+    for (const p of shapePoints(feature.geometry)) {
+      best = Math.min(best, haversineKm(clicked, p));
+    }
+    return Number.isFinite(best) ? best : haversineKm(clicked, target);
+  }
+
+  function gameMap(box, onWin) {
+    const order = shuffle(MAP_COUNTRIES);
+    let idx = 0;
+    let total = 0;
+    let guess = null;
+    let finished = false;
+    let projection = null;
+    let svg = null;
+    let pinsLayer = null;
+
+    const status = h("p", { class: "readout", "aria-live": "polite" }, "Cargando el mapa…");
+    const counter = h("p", { class: "clock" }, `Acumulado: 0 km (máximo ${formatKm(MAP_MAX_KM)} km)`);
+    const mapBox = h("div", { class: "map-box" }, h("p", { class: "note" }, "Cargando el mapa…"));
+    const nextBtn = h("button", { type: "button", class: "btn", disabled: true }, "Siguiente país");
+    const restartBtn = h("button", { type: "button", class: "btn btn-ghost on-paper", hidden: true }, "Volver a intentarlo");
+
+    function ask() {
+      status.textContent = `País ${idx + 1} de ${order.length}: ¿dónde está ${order[idx].name}?`;
+    }
+
+    function drawPins(clicked, target) {
+      const g = projection([clicked.lon, clicked.lat]);
+      const t = projection([target.lon, target.lat]);
+      pinsLayer.replaceChildren(
+        se("line", { x1: g[0], y1: g[1], x2: t[0], y2: t[1], class: "map-line" }),
+        se("circle", { cx: t[0], cy: t[1], r: 8, class: "map-pin-true" }),
+        se("circle", { cx: g[0], cy: g[1], r: 8, class: "map-pin-guess" })
+      );
+    }
+
+    function onMapClick(e) {
+      if (finished || guess || !projection) return;
+      const pt = svg.createSVGPoint();
+      pt.x = e.clientX;
+      pt.y = e.clientY;
+      const local = pt.matrixTransform(svg.getScreenCTM().inverse());
+      if (local.x < 0 || local.x > MAP_W || local.y < 0 || local.y > MAP_H) return;
+      const ll = projection.invert([local.x, local.y]);
+      if (!ll) return;
+      const clicked = { lon: ll[0], lat: ll[1] };
+      const target = order[idx];
+      const km = distanceToTargetKm(clicked, target);
+      total += km;
+      guess = clicked;
+      drawPins(clicked, target);
+      status.textContent = `Estás a ${formatKm(km)} km de ${target.name}.`;
+      counter.textContent = `Acumulado: ${formatKm(total)} km (máximo ${formatKm(MAP_MAX_KM)} km)`;
+      nextBtn.disabled = false;
+    }
+
+    function finish() {
+      finished = true;
+      nextBtn.hidden = true;
+      counter.textContent = `Total: ${formatKm(total)} km (máximo ${formatKm(MAP_MAX_KM)} km)`;
+      if (total < MAP_MAX_KM) {
+        status.textContent = `¡Lo has conseguido! Tu total está por debajo de ${formatKm(MAP_MAX_KM)} km.`;
+        onWin();
+        return;
+      }
+      status.textContent = `Te has pasado de ${formatKm(MAP_MAX_KM)} km en total. Inténtalo otra vez.`;
+      restartBtn.hidden = false;
+    }
+
+    function next() {
+      if (!guess || finished) return;
+      guess = null;
+      pinsLayer.replaceChildren();
+      idx += 1;
+      nextBtn.disabled = true;
+      if (idx >= order.length) {
+        finish();
+        return;
+      }
+      nextBtn.textContent = idx + 1 === order.length ? "Ver resultado" : "Siguiente país";
+      ask();
+    }
+
+    function drawMap(world) {
+      const d3 = window.d3;
+      const countries = window.topojson.feature(world, world.objects.countries);
+      countryFeatures = countries.features;
+      projection = d3.geoEquirectangular().fitSize([MAP_W, MAP_H], { type: "Sphere" });
+      const path = d3.geoPath(projection);
+      pinsLayer = se("g", {});
+      svg = se("svg", {
+        class: "world-map",
+        viewBox: `0 0 ${MAP_W} ${MAP_H}`,
+        role: "img",
+        "aria-label": "Mapa del mundo"
+      },
+        se("path", { d: path({ type: "Sphere" }), class: "map-sea" }),
+        se("path", { d: path(d3.geoGraticule10()), class: "map-grat" }),
+        ...countries.features.map((f) => se("path", { d: path(f), class: "map-land" })),
+        pinsLayer
+      );
+      svg.addEventListener("click", onMapClick);
+      mapBox.replaceChildren(svg);
+      ask();
+    }
+
+    nextBtn.addEventListener("click", next);
+    restartBtn.addEventListener("click", () => {
+      box.replaceChildren();
+      gameMap(box, onWin);
+    });
+
+    loadWorld()
+      .then((world) => {
+        if (!window.d3 || !window.topojson) throw new Error("Librerías de mapa no cargadas");
+        drawMap(world);
+      })
+      .catch(() => {
+        status.textContent = "No se pudo cargar el mapa. Comprueba la conexión a internet y recarga la página.";
+      });
+
+    box.append(mapBox, counter, status, h("div", { class: "map-actions" }, nextBtn, restartBtn));
+  }
+
+  // Día 7: ensamblador del código.
+  function gameAssembler(box, onWin) {
+    let pool = shuffle(TARGET.split(""));
+    while (pool.join("") === TARGET) pool = shuffle(TARGET.split(""));
+    let placed = [];
+    let won = false;
+    let resetTimer = 0;
+    onCleanup(() => clearTimeout(resetTimer));
+
+    const status = h("p", { class: "readout", "aria-live": "polite" }, "Toca las fichas en orden para formar el código.");
+    const slots = Array.from({ length: TARGET.length }, () => h("span", { class: "slot-letter" }));
+
+    const tileBtns = pool.map((ch, i) => {
+      const btn = h("button", { type: "button", class: "tile", "aria-label": `Ficha ${ch}` }, ch);
+      btn.addEventListener("click", () => place(i));
+      return btn;
+    });
+
+    const undoBtn = h("button", { type: "button", class: "btn btn-ghost on-paper" }, "Deshacer");
+    undoBtn.addEventListener("click", () => {
+      if (won || placed.length === 0) return;
+      placed.pop();
+      render();
+    });
+
+    function render() {
+      slots.forEach((s, k) => {
+        s.textContent = k < placed.length ? pool[placed[k]] : "";
+      });
+      tileBtns.forEach((b, i) => {
+        b.disabled = won || placed.includes(i);
+      });
+    }
+
+    function place(i) {
+      if (won || placed.includes(i) || placed.length >= TARGET.length) return;
+      placed.push(i);
+      render();
+      if (placed.length === TARGET.length) check();
+    }
+
+    function check() {
+      const word = placed.map((i) => pool[i]).join("");
+      if (word === TARGET) {
+        won = true;
+        render();
+        status.textContent = "¡Encaja! El código está completo.";
+        onWin();
+        return;
+      }
+      status.textContent = "Ese orden no es. Las fichas vuelven a su sitio.";
+      box.classList.add("shake");
+      resetTimer = setTimeout(() => {
+        box.classList.remove("shake");
+        placed = [];
+        render();
+        status.textContent = "Toca las fichas en orden para formar el código.";
+      }, 900);
+    }
+
+    box.append(
+      h("div", { class: "tiles" }, ...tileBtns),
+      h("div", { class: "slots" }, ...slots),
+      undoBtn,
+      status
+    );
+    render();
+  }
+
+  const GAMES = {
+    1: gameMemory,
+    2: gameWordSearch,
+    3: gameOrder,
+    4: gameCrossword,
+    5: gameSlide,
+    6: gameMap,
+    7: gameAssembler
+  };
+
+  /* ---------- Carrusel ---------- */
+
+  let photoIndex = 0;
+  let slideEls = [];
+  let dotEls = [];
+
+  function photoPlaceholder(i) {
+    return h("div", { class: "photo-placeholder" },
+      h("span", { class: "heart-big", "aria-hidden": "true" }, "♥"),
+      h("span", {}, `Foto ${i + 1}`),
+      h("small", {}, "Añade la ruta en PHOTOS dentro del script")
+    );
+  }
+
+  function showPhoto(i) {
+    if (!slideEls.length) return;
+    photoIndex = (i + slideEls.length) % slideEls.length;
+    slideEls.forEach((s, k) => s.classList.toggle("is-active", k === photoIndex));
+    dotEls.forEach((d, k) => d.classList.toggle("is-active", k === photoIndex));
+  }
+
+  function buildCarousel() {
+    slideEls = PHOTOS.map((photo, i) => {
+      const media = photo.src
+        ? h("img", {
+            src: photo.src,
+            alt: photo.alt,
+            loading: "lazy",
+            onerror: (e) => e.currentTarget.replaceWith(photoPlaceholder(i))
+          })
+        : photoPlaceholder(i);
+      return h("figure", { class: "slide" }, media);
+    });
+
+    dotEls = PHOTOS.map((_, i) => h("button", {
+      type: "button",
+      class: "dot",
+      "aria-label": `Ver foto ${i + 1}`,
+      onclick: () => showPhoto(i)
+    }));
+
+    els.slides.replaceChildren(...slideEls);
+    els.dots.replaceChildren(...dotEls);
+    els.prev.addEventListener("click", () => showPhoto(photoIndex - 1));
+    els.next.addEventListener("click", () => showPhoto(photoIndex + 1));
+
+    let paused = false;
+    els.carousel.addEventListener("mouseenter", () => { paused = true; });
+    els.carousel.addEventListener("mouseleave", () => { paused = false; });
+    setInterval(() => {
+      if (!paused) showPhoto(photoIndex + 1);
+    }, 6000);
+
+    showPhoto(0);
+  }
+
+  /* ---------- Cuenta atrás ---------- */
+
+  // Final del día n: 00:00 (hora local) del día siguiente.
+  function countdownEnd(n) {
+    return new Date(START.getFullYear(), START.getMonth(), START.getDate() + n).getTime();
+  }
+
+  function updateCountdown() {
+    if (countdownDay === null) return;
+    const left = countdownEnd(countdownDay) - Date.now();
+    const total = Math.max(0, Math.floor(left / 1000));
+    els.cdH.textContent = String(Math.floor(total / 3600)).padStart(2, "0");
+    els.cdM.textContent = String(Math.floor((total % 3600) / 60)).padStart(2, "0");
+    els.cdS.textContent = String(total % 60).padStart(2, "0");
+    els.countdown.classList.toggle("cd-ended", left <= 0);
+  }
+
+  function renderCountdown(current) {
+    if (current === 1 || current === 2) {
+      countdownDay = current;
+      els.countdown.hidden = false;
+      els.cdTitle.textContent = `Cuenta atrás · día ${current}`;
+      els.cdSub.textContent = `Hasta las 00:00 del ${formatDate(new Date(countdownEnd(current)))}`;
+      updateCountdown();
+    } else {
+      countdownDay = null;
+      els.countdown.hidden = true;
+    }
+  }
+
+  /* ---------- Burbuja del día 3 ---------- */
+
+  function futureBubble() {
+    return h("div", { class: "future-bubble", role: "status" },
+      h("img", {
+        class: "future-photo",
+        src: PHOTO_VICTOR,
+        alt: "Víctor",
+        onerror: (e) => e.currentTarget.replaceWith(h("span", { class: "future-char", "aria-hidden": "true" }, "🙋"))
+      }),
+      h("div", {},
+        h("p", { class: "future-text" }, "¡Espera! ¡Todavía no ha sido!"),
+        h("p", { class: "future-text" }, h("strong", {}, "En un futuro... espero que cercano jeje"))
+      )
+    );
+  }
+
+  /* ---------- Vista ---------- */
+
+  function complete(n) {
+    if (!state.done[n]) {
+      state.done[n] = true;
+      save();
+    }
+    replayDay = null;
+    renderAll();
+  }
+
+  function renderAll() {
+    runCleanups();
+    const unlocked = unlockedDay();
+    const current = selected !== null && selected <= unlocked ? selected : unlocked;
+    renderBadge();
+    renderProgress();
+    renderNav(current, unlocked);
+    renderCountdown(current);
+    renderStage(current);
+  }
+
+  function renderBadge() {
+    const sim = activeSim();
+    els.modeBadge.hidden = !sim;
+    els.modeBadge.textContent = sim ? `Modo prueba: día ${sim}` : "";
+  }
+
+  function renderProgress() {
+    const count = collectedTokens().length;
+    const total = TARGET.length;
+    els.pieceCount.textContent = `${count}/${total}`;
+    els.pieceFill.style.width = `${(count / total) * 100}%`;
+  }
+
+  function renderNav(current, unlocked) {
+    const buttons = DAYS.map((day) => {
+      const isDone = Boolean(state.done[day.n]);
+      const isLocked = day.n > unlocked;
+      const isActive = day.n === current;
+      const classes = ["day-btn"];
+      if (isActive) classes.push("is-active");
+      if (isDone) classes.push("is-done");
+      const label = isDone ? "Completado" : isLocked ? "Bloqueado" : "Disponible";
+      return h("button", {
+        type: "button",
+        class: classes.join(" "),
+        title: formatDate(dayDate(day.n)),
+        disabled: isLocked,
+        "aria-current": isActive ? "step" : null,
+        onclick: () => {
+          selected = day.n;
+          replayDay = null;
+          renderAll();
+        }
+      },
+        h("span", { class: "day-num" }, `Día ${day.n}`),
+        h("span", { class: "day-status" }, label)
+      );
+    });
+    els.nav.replaceChildren(...buttons);
+  }
+
+  function renderStage(n) {
+    const day = DAYS[n - 1];
+    const done = Boolean(state.done[n]);
+
+    if (n === TOTAL_DAYS && done && replayDay !== n) {
+      els.stage.replaceChildren(revealCard());
+      return;
+    }
+
+    const parts = [
+      h("p", { class: "eyebrow" }, `Día ${n} · ${formatDate(dayDate(n))}`),
+      h("h2", {}, day.title),
+      h("p", { class: "note" }, day.note)
+    ];
+
+    if (!done || replayDay === n) {
+      const gameBox = h("div", { class: "game" });
+      GAMES[n](gameBox, (delay = 1100) => setTimeout(() => complete(n), delay));
+      parts.push(gameBox);
+    } else {
+      const replay = h("button", {
+        type: "button",
+        class: "btn btn-ghost on-paper",
+        onclick: () => {
+          replayDay = n;
+          renderAll();
+        }
+      }, "Volver a jugar");
+      const reward = h("blockquote", { class: "letter" }, day.reward);
+      if (n === 3) parts.push(futureBubble());
+      parts.push(reward, h("div", {}, replay));
+    }
+
+    els.stage.replaceChildren(...parts);
+  }
+
+  function revealCard() {
+    const floaters = Array.from({ length: 14 }, (_, i) =>
+      h("span", {
+        class: "float-heart",
+        "aria-hidden": "true",
+        style: `left:${5 + ((i * 53) % 90)}%;animation-duration:${6 + (i % 5)}s;animation-delay:${(i % 7) * 0.8}s`
+      }, "♥")
+    );
+    const recap = DAYS.slice(0, TOTAL_DAYS - 1).map((day) =>
+      h("li", {}, h("strong", {}, `Día ${day.n}: `), day.reward)
+    );
+    return h("div", { class: "reveal" },
+      ...floaters,
+      h("p", { class: "eyebrow" }, "Código descifrado"),
+      h("p", { class: "code sparkle" }, TARGET),
+      h("h3", {}, "¡Nos vamos a Praga!"),
+      h("p", { class: "big-date" }, "Salida: 4 de enero de 2027"),
+      h("p", {}, "Y no te preocupes...está todo pagado :)"),
+      h("ol", { class: "recap" }, ...recap),
+      h("blockquote", { class: "letter" }, LETTER),
+      h("button", {
+        type: "button",
+        class: "btn btn-ghost on-paper",
+        onclick: () => {
+          replayDay = TOTAL_DAYS;
+          renderAll();
+        }
+      }, "Volver a jugar el día 7")
+    );
+  }
+
+  els.simToggle.addEventListener("click", () => {
+    const wasHidden = els.simPanel.hidden;
+    els.simPanel.hidden = !wasHidden;
+    els.simToggle.setAttribute("aria-expanded", String(wasHidden));
+  });
+
+  els.simSelect.value = state.sim ? String(state.sim) : "";
+  els.simSelect.addEventListener("change", () => {
+    const value = Number.parseInt(els.simSelect.value, 10);
+    state.sim = Number.isInteger(value) ? value : null;
+    selected = null;
+    replayDay = null;
+    save();
+    renderAll();
+  });
+
+  els.resetBtn.addEventListener("click", () => {
+    if (!window.confirm("¿Reiniciar todo el progreso? Se borrarán las piezas reunidas.")) return;
+    state.done = {};
+    selected = null;
+    replayDay = null;
+    save();
+    renderAll();
+  });
+
+  startBackground();
+  startTilt();
+  buildCarousel();
+  setInterval(updateCountdown, 1000);
+  renderAll();
+})();
+</script>
+</body>
+</html>

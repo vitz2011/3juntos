@@ -1174,9 +1174,6 @@ button { font: inherit; }
     pieceFill: $("piece-fill"),
     modeBadge: $("mode-badge"),
     resetBtn: $("reset-btn"),
-    simToggle: $("sim-toggle"),
-    simPanel: $("sim-panel"),
-    simSelect: $("sim-select"),
     slides: $("slides"),
     dots: $("dots"),
     prev: $("car-prev"),
@@ -1386,7 +1383,7 @@ button { font: inherit; }
   }
 
   function activeSim() {
-    return Number.isInteger(state.sim) && state.sim >= 1 && state.sim <= TOTAL_DAYS ? state.sim : null;
+    return null;
   }
 
   function localMidnight(d) {
@@ -2403,21 +2400,6 @@ button { font: inherit; }
     );
   }
 
-  els.simToggle.addEventListener("click", () => {
-    const wasHidden = els.simPanel.hidden;
-    els.simPanel.hidden = !wasHidden;
-    els.simToggle.setAttribute("aria-expanded", String(wasHidden));
-  });
-
-  els.simSelect.value = state.sim ? String(state.sim) : "";
-  els.simSelect.addEventListener("change", () => {
-    const value = Number.parseInt(els.simSelect.value, 10);
-    state.sim = Number.isInteger(value) ? value : null;
-    selected = null;
-    replayDay = null;
-    save();
-    renderAll();
-  });
 
   els.resetBtn.addEventListener("click", () => {
     if (!window.confirm("¿Reiniciar todo el progreso? Se borrarán las piezas reunidas.")) return;

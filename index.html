@@ -1019,7 +1019,7 @@ button { font: inherit; }
     <div class="progress">
       <div class="progress-label">
         <span>Dias completados</span>
-        <span id="piece-count">0/9</span>
+        <span id="piece-count">0/7</span>
       </div>
       <div class="progress-track">
         <div class="progress-fill" id="piece-fill"></div>
@@ -2241,7 +2241,7 @@ button { font: inherit; }
   }
 
   function renderCountdown(current) {
-    if (current === 1 || current === 2) {
+    if (current >= 1 || current <= TOTAL_DAYS) {
       countdownDay = current;
       els.countdown.hidden = false;
       els.cdTitle.textContent = `Cuenta atrás · día ${current}`;
@@ -2299,8 +2299,8 @@ button { font: inherit; }
   }
 
   function renderProgress() {
-    const count = collectedTokens().length;
-    const total = TARGET.length;
+    const count = DAYS.filter((day) => state.done[day.n]).length;
+    const total = TOTAL_DAYS;
     els.pieceCount.textContent = `${count}/${total}`;
     els.pieceFill.style.width = `${(count / total) * 100}%`;
   }
